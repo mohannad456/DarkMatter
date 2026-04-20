@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Dark Matter Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #0f0a2a;
+      --color-bg-deep: #09111f;
+      --color-surface: #171e35;
+      --color-text: #f5f7ff;
+      --color-text-secondary: #d8def3;
+      --color-text-muted: #97a8d4;
+      --color-accent-1: #7C3AED;
+      --color-accent-2: #06B6D4;
+      --color-accent-3: #A78BFA;
+      --color-glass-bg: rgba(255,255,255,0.06);
+      --color-glass-border: rgba(255,255,255,0.10);
+      --color-vignette: rgba(0,0,0,0.42);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #0f0a2a; --color-text: #f5f7ff; --glow-color-rgb: 124,58,237; --color-glass-bg: rgba(255,255,255,0.06); --color-glass-border: rgba(255,255,255,0.10); --color-vignette: rgba(0,0,0,0.42); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1120px; padding: clamp(1.5rem, 4vw, 4rem); }
+    .nav-controls { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: var(--color-glass-bg); backdrop-filter: blur(10px); padding: 10px 24px; border-radius: 40px; border: 1px solid var(--color-glass-border); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: var(--color-glass-bg); color: #c4b5fd; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+    .slide-dots { display: flex; gap: 8px; }
+    .slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-glass-border); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+    .slide-dots .dot.active { background: #7C3AED; transform: scale(1.3); }
+    .slide-counter { font-size: 0.8rem; color: #97a8d4; min-width: 40px; text-align: center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    @keyframes float-slow { 0% { transform: translate(0,0) scale(1);} 25% { transform: translate(60px,-50px) scale(1.12);} 50% { transform: translate(-40px,40px) scale(0.9);} 75% { transform: translate(50px,20px) scale(1.08);} 100% { transform: translate(0,0) scale(1);} }
+    @keyframes float-drift { 0% { transform: translate(0,0) scale(1) rotate(0deg);} 33% { transform: translate(-50px,-60px) scale(1.15) rotate(3deg);} 66% { transform: translate(40px,30px) scale(0.88) rotate(-2deg);} 100% { transform: translate(0,0) scale(1) rotate(0deg);} }
+    @keyframes float { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-15px);} }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 10s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+    .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 256px 256px; opacity: 0.03; mix-blend-mode: overlay; }
+    .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 50%, var(--color-vignette) 100%); }
+    .text-glow { text-shadow: 0 0 20px rgba(var(--glow-color-rgb), 0.45), 0 0 40px rgba(var(--glow-color-rgb), 0.18); }
+    .glass-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(14px); border-radius: 26px; box-shadow: 0 16px 50px rgba(0,0,0,0.18); }
+    .cosmic-line { width: 110px; height: 4px; border-radius: 999px; background: linear-gradient(90deg, #7C3AED, #06B6D4); }
+    .particle-canvas, .particle-canvas-ambient { position: absolute; inset: 0; z-index: 1; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; } }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+  <div class="slide slide-1 active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 520px; height: 520px; top: -120px; right: -120px; background: var(--color-accent-1); opacity: 0.16;"></div>
+      <div class="blob" style="width: 340px; height: 340px; bottom: -90px; left: -60px; background: var(--color-accent-2); opacity: 0.12;"></div>
+      <div class="blob" style="width: 220px; height: 220px; top: 45%; left: 16%; background: var(--color-accent-3); opacity: 0.10;"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content text-center">
+      <div class="text-[120px] mb-4 animate-[float_3s_ease-in-out_infinite] reveal">🌌</div>
+      <h1 class="font-display text-[clamp(2.8rem,6vw,5.3rem)] font-black bg-linear-to-br from-accent-1 via-accent-2 to-accent-1 bg-clip-text text-transparent tracking-tight mb-4 reveal">Dark Matter</h1>
+      <p class="text-[clamp(0.95rem,1.4vw,1.3rem)] font-light text-text-muted tracking-[6px] uppercase reveal">Invisible mass shaping the universe</p>
+      <div class="mx-auto mt-8 cosmic-line reveal"></div>
+      <p class="max-w-4xl mx-auto mt-8 text-[clamp(1.1rem,1.75vw,1.5rem)] leading-relaxed text-text-secondary reveal">Dark matter is one of the biggest unsolved mysteries in modern physics and cosmology because it is an invisible, hypothetical form of matter that does not emit, absorb, or reflect light, yet appears to make up much of the universe’s matter.</p>
+    </div>
+  </div>
+
+  <div class="slide slide-2" data-slide="2">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 360px; height: 360px; top: -70px; right: -80px; background: var(--color-accent-1); opacity: 0.08;"></div>
+      <div class="blob" style="width: 280px; height: 280px; bottom: -70px; left: -50px; background: var(--color-accent-2); opacity: 0.07;"></div>
+    </div>
+    <div class="content">
+      <div class="glass-card p-10 reveal">
+        <h2 class="font-display text-[clamp(2rem,4vw,3.2rem)] mb-5 text-glow reveal">Why it matters</h2>
+        <p class="text-[clamp(1.15rem,1.7vw,1.45rem)] leading-relaxed text-text-secondary reveal">Scientists infer the existence of dark matter from gravity because ordinary matter makes up only about 5% of the universe, while dark matter accounts for roughly 27% and dark energy about 68%, according to NASA’s current overview of cosmic composition.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-3" data-slide="3">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 330px; height: 330px; top: 8%; left: -80px; background: var(--color-accent-3); opacity: 0.09;"></div>
+      <div class="blob" style="width: 260px; height: 260px; bottom: -70px; right: -40px; background: var(--color-accent-2); opacity: 0.07;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient"></canvas>
+    <div class="content">
+      <div class="glass-card p-10 reveal">
+        <h2 class="font-display text-[clamp(2rem,4vw,3.2rem)] mb-5 reveal">Evidence</h2>
+        <p class="text-[clamp(1.15rem,1.7vw,1.45rem)] leading-relaxed text-text-secondary reveal">Several observations support dark matter, including galaxy rotation curves, gravitational lensing, and collisions of galaxy clusters in which the mass mapped by lensing separates from the hot ordinary matter seen in X-rays.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-4" data-slide="4">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 360px; height: 360px; top: -90px; right: 10%; background: var(--color-accent-2); opacity: 0.08;"></div>
+      <div class="blob" style="width: 280px; height: 280px; bottom: -60px; left: 8%; background: var(--color-accent-1); opacity: 0.08;"></div>
+    </div>
+    <div class="content">
+      <div class="glass-card p-10 reveal">
+        <h2 class="font-display text-[clamp(2rem,4vw,3.2rem)] mb-5 reveal">What it may be</h2>
+        <p class="text-[clamp(1.15rem,1.7vw,1.45rem)] leading-relaxed text-text-secondary reveal">Scientists still do not know what dark matter is made of, but leading hypotheses include particles such as axions and sterile neutrinos, which could explain why dark matter has gravity while remaining invisible to telescopes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-5" data-slide="5">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 420px; height: 420px; top: -100px; right: -70px; background: var(--color-accent-1); opacity: 0.10;"></div>
+      <div class="blob" style="width: 320px; height: 320px; bottom: -80px; left: -60px; background: var(--color-accent-2); opacity: 0.08;"></div>
+      <div class="blob" style="width: 230px; height: 230px; top: 52%; left: 25%; background: var(--color-accent-3); opacity: 0.08;"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content text-center">
+      <h2 class="font-display text-[clamp(2.2rem,4.8vw,4rem)] bg-linear-to-br from-accent-1 via-accent-2 to-accent-1 bg-clip-text text-transparent mb-5 reveal">The search continues</h2>
+      <p class="max-w-4xl mx-auto text-[clamp(1.15rem,1.8vw,1.5rem)] leading-relaxed text-text-secondary reveal">Dark matter remains one of the biggest mysteries in science, and experiments such as LUX-ZEPLIN together with observatories like NASA’s Fermi mission continue searching for direct or indirect clues that could reveal its true nature.</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav-controls" aria-label="Slide navigation">
+  <button class="nav-btn" onclick="changeSlide(-1)" aria-label="Previous slide">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)" aria-label="Next slide">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 5</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) {
+  const prev = document.querySelector('.slide.active');
+  const next = document.querySelector(`.slide[data-slide="${n}"]`);
+  if (prev) prev.classList.remove('active');
+  if (next) { next.classList.add('active'); animateSlide(next); }
+  current = n; updateNav();
+}
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current)); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight;
+    const delay = i * 0.08;
+    el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`;
+    el.style.opacity = '1'; el.style.transform = 'translateY(0px)';
+  });
+}
+document.addEventListener('mousemove', (e) => {
+  const spotlight = document.querySelector('.mouse-spotlight');
+  if (spotlight) spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(124,58,237,0.06), transparent 40%)`;
+});
+window.initParticles = function(canvas, options) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const interactive = options.interactive !== false;
+  const count = options.count || (interactive ? 55 : 18);
+  let mx = -1000, my = -1000;
+  const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3, size: Math.random()*2.5+0.8, alpha: Math.random()*0.35+0.1 }));
+  if (interactive) {
+    canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; });
+    canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+  }
+  (function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx*dx + dy*dy) || 1; if (dist < 120) { const force = (120-dist)/120*2; p.vx += (dx/dist)*force*0.1; p.vy += (dy/dist)*force*0.1; } }
+      p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0; if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle = `rgba(124,58,237,${p.alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  })();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
